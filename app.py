@@ -45,12 +45,12 @@ class AIStudio:
             {"role": "user", "content": "Give me an idea for a futuristic city picture."},
             {
                 "role": "assistant",
-                "content": "A cyberpunk neon skyline at night with flying cars reflecting on rain-soaked streets, cinematic lighting, highly detailed.",
+                "content": "Here is the prompt: A cyberpunk neon skyline at night with flying cars reflecting on rain-soaked streets, cinematic lighting, highly detailed.",
             },
             {"role": "user", "content": "Describe a cat with galaxy eyes for a drawing."},
             {
                 "role": "assistant",
-                "content": "A fluffy black cat with glowing nebula eyes filled with swirling stars and purple galaxies, digital art, soft cosmic lighting.",
+                "content": "Here is the prompt: A fluffy black cat with glowing nebula eyes filled with swirling stars and purple galaxies, digital art, soft cosmic lighting.",
             },
             *history[-4:],  # Keep recent context only so old turns don't bloat the 360M window
             {"role": "user", "content": message},
