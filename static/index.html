@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Image &amp; Chat Studio</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+
+      <section class="studio" aria-label="AI Image and Chat Studio">
+        <header class="header-bar">
+          <div class="brand-lockup">
+            <span class="brand-mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.7c.48 4.1 2.7 6.31 6.8 6.8-4.1.48-6.32 2.7-6.8 6.8-.49-4.1-2.7-6.32-6.8-6.8 4.1-.49 6.31-2.7 6.8-6.8Z" />
+                <path d="M19 15.1c.2 1.75 1.15 2.7 2.9 2.9-1.75.2-2.7 1.15-2.9 2.9-.2-1.75-1.15-2.7-2.9-2.9 1.75-.2 2.7-1.15 2.9-2.9Z" />
+              </svg>
+            </span>
+            <div>
+              <p class="eyebrow">CREATIVE WORKSPACE</p>
+              <h1>AI Image <span>&amp;</span> Chat Studio</h1>
+            </div>
+          </div>
+          <button class="avatar" type="button" aria-label="Profile">
+            <span>AI</span>
+            <i></i>
+          </button>
+        </header>
+
+        <!-- Image Output Box -->
+        <div class="image-section">
+          <div class="image-frame">
+            <img id="output-image" src="/static/ai-studio-art.png" alt="Generated image output" />
+          </div>
+          <button class="paint-button" type="button" onclick="alert('Warning: The Paint feature was not asked to be implemented in the project assignment.')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m14.7 5.4 3.9 3.9M5.1 19l2.1-4.8L16.9 4.5a1.5 1.5 0 0 1 2.1 0l.5.5a1.5 1.5 0 0 1 0 2.1l-9.7 9.7L5.1 19Z" />
+              <path d="m7.2 14.2 2.6 2.6" />
+            </svg>
+            <span>Paint</span>
+          </button>
+        </div>
+
+        <!-- Latest Generation Info (above image prompt box) -->
+        <div class="image-meta">
+          <span id="image-status">Latest generation</span>
+          <strong id="image-title">Luminous Drift</strong>
+        </div>
+
+        <!-- Prompt Input Box -->
+        <form class="prompt-form" id="prompt-form">
+          <span class="prompt-spark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.7c.48 4.1 2.7 6.31 6.8 6.8-4.1.48-6.32 2.7-6.8 6.8-.49-4.1-2.7-6.32-6.8-6.8 4.1-.49 6.31-2.7 6.8-6.8Z" />
+            </svg>
+          </span>
+          <input id="prompt-input" placeholder="Enter an image generation prompt..." aria-label="Image generation prompt" />
+          <button type="submit" id="generate-btn" disabled>Generate</button>
+        </form>
+
+        <!-- Chat History Box -->
+        <section class="chat-panel" aria-labelledby="chat-title">
+          <div class="chat-heading">
+            <div>
+              <span class="online-dot"></span>
+              <h2 id="chat-title">Studio chat</h2>
+            </div>
+            <span id="message-count">0 messages</span>
+          </div>
+          <div class="chat-scroll" id="chat-scroll"></div>
+        </section>
+
+        <!-- Message & Mic Composer -->
+        <form class="composer" id="chat-form">
+          <button class="round-button mic-button" id="mic-btn" type="button" aria-label="Start voice input">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8.2" y="3" width="7.6" height="12.2" rx="3.8" />
+              <path d="M5.5 11.7a6.5 6.5 0 0 0 13 0M12 18.2V22M8.8 22h6.4" />
+            </svg>
+            <span class="button-tooltip">Mic</span>
+          </button>
+          <div class="message-input">
+            <input id="message-input" placeholder="Message AI Studio..." aria-label="Message box" />
+            <span>Enter ↵</span>
+          </div>
+          <button class="round-button send-button" id="send-btn" type="submit" aria-label="Send message" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21 3-7.2 18-3.3-7.5L3 10.2 21 3Z" />
+              <path d="m10.5 13.5 4.2-4.2" />
+            </svg>
+            <span class="button-tooltip">Send</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const promptInput = document.getElementById("prompt-input");
+      const generateBtn = document.getElementById("generate-btn");
+      const outputImage = document.getElementById("output-image");
+      const imageStatus = document.getElementById("image-status");
+      const imageTitle = document.getElementById("image-title");
+
+      const chatScroll = document.getElementById("chat-scroll");
+      const messageCount = document.getElementById("message-count");
+      const messageInput = document.getElementById("message-input");
+      const sendBtn = document.getElementById("send-btn");
+      const micBtn = document.getElementById("mic-btn");
+
+      const chatHistory = [];
+
+      // Enable/disable buttons based on input text
+      promptInput.addEventListener("input", () => {
+        generateBtn.disabled = !promptInput.value.trim();
+      });
+      messageInput.addEventListener("input", () => {
+        sendBtn.disabled = !messageInput.value.trim();
+      });
+
+      function addMessage(role, text) {
+        chatHistory.push({ role, content: text });
+        const row = document.createElement("div");
+        row.className = `message-row ${role}`;
+
+        const avatar = role === "assistant"
+          ? `<span class="mini-avatar"><svg viewBox="0 0 24 24"><path d="M12 2.7c.48 4.1 2.7 6.31 6.8 6.8-4.1.48-6.32 2.7-6.8 6.8-.49-4.1-2.7-6.32-6.8-6.8 4.1-.49 6.31-2.7 6.8-6.8Z"/></svg></span>`
+          : "";
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = text;
+
+        const time = document.createElement("span");
+        time.className = "message-time";
+        time.textContent = `${role === "assistant" ? "AI Studio" : "You"} · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+
+        const wrap = document.createElement("div");
+        wrap.className = "message-wrap";
+        wrap.appendChild(bubble);
+        wrap.appendChild(time);
+
+        if (avatar) row.innerHTML = avatar;
+        row.appendChild(wrap);
+        chatScroll.appendChild(row);
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        messageCount.textContent = `${chatHistory.length} messages`;
+      }
+
+      // 1. Image Generation
+      document.getElementById("prompt-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const prompt = promptInput.value.trim();
+        if (!prompt) return;
+
+        generateBtn.disabled = true;
+        generateBtn.textContent = "Generating...";
+        imageStatus.textContent = "Generating with Stable Diffusion...";
+        imageTitle.textContent = prompt;
+
+        try {
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt }),
+          });
+          const data = await res.json();
+          outputImage.src = data.image;
+          imageStatus.textContent = "Latest generation";
+        } catch (err) {
+          imageStatus.textContent = "Generation failed";
+        } finally {
+          generateBtn.textContent = "Generate";
+          generateBtn.disabled = !promptInput.value.trim();
+        }
+      });
+
+      // 2. Chatbot Reply
+      document.getElementById("chat-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        const historyBefore = [...chatHistory];
+        addMessage("user", text);
+        messageInput.value = "";
+        sendBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, history: historyBefore }),
+          });
+          const data = await res.json();
+          addMessage("assistant", data.reply);
+        } catch (err) {
+          addMessage("assistant", "Error contacting chatbot backend.");
+        }
+      });
+
+      // 3. Microphone -> WAV -> Hugging Face Whisper ASR
+      let audioCtx, processor, stream, chunks = [], isRecording = false;
+
+      micBtn.addEventListener("click", async () => {
+        if (!isRecording) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new AudioContext();
+          const source = audioCtx.createMediaStreamSource(stream);
+          processor = audioCtx.createScriptProcessor(4096, 1, 1);
+          chunks = [];
+          processor.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+          source.connect(processor);
+          processor.connect(audioCtx.destination);
+
+          isRecording = true;
+          micBtn.classList.add("active");
+          messageInput.placeholder = "Listening... click mic to stop";
+        } else {
+          isRecording = false;
+          micBtn.classList.remove("active");
+          processor.disconnect();
+          stream.getTracks().forEach((t) => t.stop());
+          const sampleRate = audioCtx.sampleRate;
+          await audioCtx.close();
+
+          messageInput.placeholder = "Transcribing...";
+          const wavBlob = encodeWav(chunks, sampleRate);
+          const form = new FormData();
+          form.append("file", wavBlob, "recording.wav");
+
+          try {
+            const res = await fetch("/api/transcribe", { method: "POST", body: form });
+            const data = await res.json();
+            if (data.text) {
+              messageInput.value = data.text;
+              sendBtn.disabled = !messageInput.value.trim();
+            }
+          } finally {
+            messageInput.placeholder = "Message AI Studio...";
+          }
+        }
+      });
+
+      function encodeWav(floatChunks, sampleRate) {
+        const length = floatChunks.reduce((sum, c) => sum + c.length, 0);
+        const buffer = new ArrayBuffer(44 + length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + length * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, length * 2, true);
+
+        let offset = 44;
+        for (const chunk of floatChunks) {
+          for (let i = 0; i < chunk.length; i++, offset += 2) {
+            const s = Math.max(-1, Math.min(1, chunk[i]));
+            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          }
+        }
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+    </script>
+  </body>
+</html>

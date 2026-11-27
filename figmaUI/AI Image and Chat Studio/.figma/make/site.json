@@ -1,0 +1,10 @@
+{
+  "description": "Generate digital artwork from text prompts and chat with an AI assistant, with voice and messaging controls for a seamless creative workflow.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
